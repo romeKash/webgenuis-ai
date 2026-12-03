@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebGenius Rap Studio</title>
+<style>
+body{background:#0b0b0f;color:white;font-family:Arial;margin:0}
+header{padding:22px;background:#171720}
+h1{color:#a78bfa}
+main{padding:16px;max-width:650px;margin:auto}
+.card{background:#171720;padding:18px;border-radius:14px;margin-bottom:16px}
+input,select,textarea,button{width:100%;padding:12px;margin:8px 0;border-radius:8px;box-sizing:border-box;background:#101017;color:white;border:1px solid #393945;font-size:16px}
+button{background:#805ad5;border:0;font-weight:bold}
+textarea{height:200px}
+</style>
+</head>
+<body>
+<header>
+<h1>WebGenius AI</h1>
+<p>Your personal AI Rap Studio</p>
+</header>
+<main>
+<div class="card">
+<h2>Trending Now</h2>
+<label>Region</label>
+<select id="region">
+<option>Canada</option><option>Chicago</option>
+<option>New York</option><option>Atlanta</option>
+<option>All Regions</option>
+</select>
+<label>Rap Style</label>
+<select id="style">
+<option>Melodic Rap</option><option>Drill</option>
+<option>Trap</option><option>Bouncy Rap</option>
+</select>
+<label>Song Theme</label>
+<input id="theme" placeholder="Money, flexing, relationships">
+<label>BPM</label>
+<input id="bpm" type="number" value="145">
+<button onclick="generate()">Generate Lyrics</button>
+</div>
+<div class="card">
+<h2>Your Lyrics</h2>
+<textarea id="lyrics" placeholder="Lyrics appear here"></textarea>
+<button onclick="copyLyrics()">Copy Lyrics</button>
+</div>
+<div class="card">
+<h2>Vocal Recorder</h2>
+<button onclick="record()">Start Recording</button>
+<button onclick="stop()">Stop Recording</button>
+<audio id="audio" controls></audio>
+</div>
+</main>
+<script>
+function generate(){
+let r=document.getElementById("region").value;
+let s=document.getElementById("style").value;
+let t=document.getElementById("theme").value||"success";
+let b=document.getElementById("bpm").value;
+document.getElementById("lyrics").value=
+"Region: "+r+"\nStyle: "+s+"\nTheme: "+t+"\nBPM: "+b+
+"\n\nAI lyrics will be connected in the next step.";
+}
+function copyLyrics(){
+let t=document.getElementById("lyrics");
+t.select();document.execCommand("copy");
+alert("Copied!");
+}
+let rec;
+async function record(){
+try{
+let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+rec=new MediaRecorder(stream);
+let chunks=[];
+rec.ondataavailable=e=>chunks.push(e.data);
+rec.onstop=()=>{
+document.getElementById("audio").src=
+URL.createObjectURL(new Blob(chunks));
+stream.getTracks().forEach(t=>t.stop());
+};
+rec.start();alert("Recording started");
+}catch(e){alert("Allow microphone access");}
+}
+function stop(){if(rec&&rec.state==="recording")rec.stop();}
+</script>
+</body>
+</html>
